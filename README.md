@@ -1,6 +1,7 @@
 # SoundTub
 
-Add-on acessível para baixar áudio MP3 e vídeo MP4 pelo NVDA com `NVDA+Alt+Y`.
+Add-on acessível para baixar áudio MP3 e vídeo MP4 pelo NVDA. O atalho inicial é
+`NVDA+Alt+Y`, e pode ser alterado em **Configurações do NVDA > SoundTub**.
 
 Na janela, uma única lista reúne formato e qualidade: MP3 em 128, 192, 256
 ou 320 kbps, ou MP4 com resolução máxima de 360p, 480p, 720p ou 1080p.
@@ -17,6 +18,13 @@ O NVDA anuncia “Iniciando download” assim que o processo começa, junto com 
 som `jogada_certa`, sem anunciar “Preparando download” nem “Analisando o
 endereço”. Ao concluir com sucesso, ele anuncia o resultado e toca
 `zona_cruzamento`.
+
+## Atalho personalizado
+
+Abra as configurações do NVDA, entre na categoria **SoundTub** e informe o
+atalho no formato `NVDA+Alt+S`, usando `+` entre os modificadores e a tecla.
+Também é possível deixar o atalho padrão e alterá-lo depois pelo diálogo
+**Gestos de entrada** do NVDA. A alteração é aplicada imediatamente.
 
 Para baixar uma playlist, marque a opção correspondente e cole um endereço do
 YouTube que contenha `list=`, como `youtube.com/playlist?list=...`. Endereços de
@@ -40,7 +48,7 @@ novamente, inclusive após fechar o NVDA ou reiniciar o computador. O funcioname
 
 - `gui.py`: janela wxPython, feedback acessível e coordenação da thread.
 - `downloader.py`: processo isolado, progresso, cancelamento e tradução de erros.
-- `config.py`: persistência da pasta e base para configurações futuras.
+- `config.py`: persistência da pasta, do formato e do atalho personalizado.
 - `utils.py`: validação de URL, caminhos e mensagens amigáveis.
 - `dependencies/win64`: ferramentas internas; nada é instalado no Windows do usuário.
 

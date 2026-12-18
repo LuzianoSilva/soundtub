@@ -104,7 +104,7 @@ class DownloadWorker:
             except OSError:
                 log.exception("Não foi possível limpar o histórico %s", path)
 
-    def build_command(self, player_client="web_embedded", playlist_items=None):
+    def build_command(self, player_client="visionos,web_embedded", playlist_items=None):
         ytdlp = self.tools_dir / "yt-dlp.exe"
         ffmpeg = self.tools_dir
         command = [
@@ -142,7 +142,10 @@ class DownloadWorker:
                 "--extractor-args", "youtube:player_client=mweb",
             ])
         else:
-            command.extend(["--extractor-args", "youtube:player_client=web_embedded"])
+            command.extend([
+                "--extractor-args",
+                "youtube:player_client=%s" % player_client,
+            ])
         if self.media_format == "MP3":
             command.extend([
                 "-f", "bestaudio/best", "-x", "--audio-format", "mp3",
@@ -186,7 +189,7 @@ class DownloadWorker:
             else:
                 self.on_status(_("Iniciando download."))
             retry_items = None
-            for player_client in ("web_embedded", "mweb"):
+            for player_client in ("visionos,web_embedded", "mweb"):
                 attempt_output = []
                 if player_client == "mweb":
                     self.on_status(_("Obtendo autorização anônima."))
@@ -232,7 +235,7 @@ class DownloadWorker:
                         )
                         partial_failure = True
                         break
-                    if player_client == "web_embedded" and playlist_total:
+                    if player_client == "visionos,web_embedded" and playlist_total:
                         retry_items = [
                             index for index in range(1, playlist_total + 1)
                             if index not in completed_items

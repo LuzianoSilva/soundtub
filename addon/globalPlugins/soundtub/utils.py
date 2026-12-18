@@ -91,6 +91,15 @@ def ensure_destination(folder):
 
 def friendly_error(output):
     text = output.lower()
+    if "no video formats found" in text or "requested format is not available" in text:
+        return _(
+            "O YouTube não ofereceu um formato compatível para este conteúdo. "
+            "Tente outra qualidade ou outro vídeo."
+        )
+    if "confirm your age" in text or "age-restricted" in text:
+        return _(
+            "Este conteúdo tem restrição de idade e não pode ser baixado sem autenticação."
+        )
     if "po token" in text and ("failed" in text or "not provided" in text):
         return _("O YouTube não aceitou a verificação anônima. Aguarde um momento e tente novamente.")
     if "too many requests" in text or "http error 429" in text:

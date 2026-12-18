@@ -1,14 +1,14 @@
-SoundTub 4.0.0 - avisos de componentes de terceiros
+SoundTub 4.2.0 - avisos de componentes de terceiros
 ===================================================
 
 Este pacote executa ferramentas separadas, sem modificar seus binários.
 
-yt-dlp nightly 2026.08.16.020253
+yt-dlp 2026.12.12
 -----------------
 Projeto: https://github.com/yt-dlp/yt-dlp
 O código principal usa The Unlicense. O executável PyInstaller contém componentes
 GPLv3+ e outros componentes cujas licenças constam em legal/.
-Código-fonte correspondente: legal/yt-dlp-2026.08.16.020253-source.tar.gz.
+Código-fonte correspondente: legal/yt-dlp-2026.12.12-source.tar.gz.
 
 FFmpeg N-126175-g0056dd32fd-20260816
 -----------------------------------

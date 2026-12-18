@@ -1,5 +1,15 @@
 # Histórico de mudanças
 
+## 4.2.0
+
+- Atualiza o yt-dlp para 2026.12.12, corrigindo mudanças recentes no acesso do
+  YouTube que podiam impedir downloads.
+- Usa os clientes `visionos` e `web_embedded` antes da tentativa anônima com
+  `mweb`, mantendo o fluxo sem cookies nem login.
+- Adiciona a categoria SoundTub nas configurações do NVDA, com campo para o
+  usuário escolher e alterar o atalho de abertura.
+- Melhora as mensagens para formatos indisponíveis e restrições de idade.
+
 ## 4.1.1
 
 - Ao marcar o download de playlist, aceita somente um endereço do YouTube com

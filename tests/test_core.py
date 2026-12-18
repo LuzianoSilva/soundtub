@@ -82,6 +82,17 @@ class CoreTests(unittest.TestCase):
         self.assertTrue(any("%(playlist_title)" in value for value in command))
         self.assertTrue(any("ST_DONE" in value for value in command))
 
+    def test_youtube_command_uses_resilient_clients(self):
+        worker = downloader.DownloadWorker(
+            ROOT, "https://example.com/video", "MP3", ROOT, False,
+            lambda value: None, lambda success, message: None,
+        )
+        command = worker.build_command()
+        self.assertIn(
+            "youtube:player_client=visionos,web_embedded",
+            command,
+        )
+
     def test_playlist_retry_only_missing_items(self):
         worker = downloader.DownloadWorker(
             ROOT, "https://example.com/list", "MP3", ROOT, True,
