@@ -1,14 +1,13 @@
 import addonHandler
 import globalPluginHandler
 import gui as nvdaGui
-import globalVars
 import wx
 from scriptHandler import script
 
 addonHandler.initTranslation()
 
+from .i18n import tr as _
 from .gui import SoundTubDialog
-from .settings import SoundTubSettingsPanel
 from . import config as soundtub_config
 
 
@@ -20,11 +19,6 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
         soundtub_config.initialize()
         self._shortcut = soundtub_config.get_shortcut()
         self.applyShortcut(self._shortcut)
-        globalVars.soundtubGlobalPlugin = self
-        if not globalVars.appArgs.secure:
-            nvdaGui.settingsDialogs.NVDASettingsDialog.categoryClasses.append(
-                SoundTubSettingsPanel
-            )
 
     def applyShortcut(self, shortcut):
         """Replace the current gesture binding with the configured one."""
@@ -65,13 +59,4 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
         if self._dialog:
             self._dialog.closeForNvdaExit()
             self._dialog = None
-        if not globalVars.appArgs.secure:
-            try:
-                nvdaGui.settingsDialogs.NVDASettingsDialog.categoryClasses.remove(
-                    SoundTubSettingsPanel
-                )
-            except ValueError:
-                pass
-        if getattr(globalVars, "soundtubGlobalPlugin", None) is self:
-            del globalVars.soundtubGlobalPlugin
         super().terminate()

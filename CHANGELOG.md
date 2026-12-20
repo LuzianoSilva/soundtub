@@ -1,5 +1,21 @@
 # Histórico de mudanças
 
+## 4.3.0
+
+- Adiciona o botão **Configurações...** à janela principal do SoundTub, sem criar
+  categoria nas configurações gerais do NVDA.
+- Permite personalizar ou restaurar o atalho e escolher Português (Brasil),
+  English ou Español.
+- Exibe o atalho atualmente configurado e anuncia claramente o atalho anterior
+  e o novo após uma alteração.
+- Mantém as configurações ativas separadas das salvas: idioma e atalho só mudam
+  após reiniciar o NVDA, com opção de adiar a reinicialização.
+- Centraliza as traduções da interface, das mensagens faladas e dos erros nos
+  três idiomas disponíveis.
+- Usa um campo de texto acessível para digitar o atalho no formato
+  `NVDA+Alt+T`, confirmar com Enter e manter a leitura das letras e do símbolo
+  `+` pelo NVDA.
+
 ## 4.2.0
 
 - Atualiza o yt-dlp para 2026.12.12, corrigindo mudanças recentes no acesso do

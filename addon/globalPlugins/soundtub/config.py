@@ -48,6 +48,7 @@ def initialize():
         "downloadFolder": "string(default='')",
         "defaultFormat": "option('MP3', 'MP4', default='MP3')",
         "shortcut": "string(default='%s')" % DEFAULT_SHORTCUT,
+        "language": "option('pt_BR', 'en', 'es', default='pt_BR')",
     }
 
 
@@ -82,9 +83,25 @@ def get_shortcut():
 def set_shortcut(shortcut):
     normalized = normalize_shortcut(shortcut)
     if normalized is None:
-        raise ValueError(_("Informe um atalho válido, como NVDA+Alt+S."))
+        from .i18n import tr
+        raise ValueError(tr("Informe um atalho válido, como NVDA+Alt+S."))
     initialize()
     config.conf[SECTION]["shortcut"] = normalized
     config.conf.save()
     return normalized
+
+
+def get_language():
+    initialize()
+    value = config.conf[SECTION]["language"]
+    return value if value in ("pt_BR", "en", "es") else "pt_BR"
+
+
+def set_language(language):
+    if language not in ("pt_BR", "en", "es"):
+        language = "pt_BR"
+    initialize()
+    config.conf[SECTION]["language"] = language
+    config.conf.save()
+    return language
 

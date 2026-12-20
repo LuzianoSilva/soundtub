@@ -2,6 +2,7 @@ import importlib.util
 import builtins
 import sys
 import tempfile
+import types
 import unittest
 import wave
 from pathlib import Path
@@ -10,6 +11,41 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = ROOT / "addon" / "globalPlugins" / "soundtub"
 builtins._ = lambda text: text
+
+soundtub_package = types.ModuleType("soundtub")
+soundtub_package.__path__ = [str(PACKAGE)]
+sys.modules["soundtub"] = soundtub_package
+
+
+class _FakeSection(dict):
+    def __missing__(self, key):
+        defaults = {
+            "downloadFolder": "",
+            "defaultFormat": "MP3",
+            "shortcut": "kb:NVDA+alt+y",
+            "language": "pt_BR",
+        }
+        value = defaults[key]
+        self[key] = value
+        return value
+
+
+class _FakeConf:
+    def __init__(self):
+        self.spec = {}
+        self.sections = {}
+        self.save_count = 0
+
+    def __getitem__(self, key):
+        return self.sections.setdefault(key, _FakeSection())
+
+    def save(self):
+        self.save_count += 1
+
+
+fake_config = types.ModuleType("config")
+fake_config.conf = _FakeConf()
+sys.modules["config"] = fake_config
 
 
 def load(name):
@@ -22,11 +58,22 @@ def load(name):
     return module
 
 
+i18n = load("soundtub.i18n")
+soundtub_config = load("soundtub.config")
 utils = load("soundtub.utils")
 downloader = load("soundtub.downloader")
 
 
 class CoreTests(unittest.TestCase):
+    def test_shortcut_and_language_persistence(self):
+        self.assertEqual(soundtub_config.get_shortcut(), "kb:NVDA+alt+y")
+        self.assertEqual(soundtub_config.set_shortcut("NVDA+Alt+T"), "kb:NVDA+alt+t")
+        self.assertEqual(soundtub_config.get_shortcut(), "kb:NVDA+alt+t")
+        self.assertEqual(soundtub_config.set_language("en"), "en")
+        self.assertEqual(soundtub_config.get_language(), "en")
+        self.assertEqual(soundtub_config.set_language("invalid"), "pt_BR")
+        self.assertEqual(soundtub_config.get_language(), "pt_BR")
+
     def test_url_validation(self):
         self.assertEqual(
             utils.validate_url(" https://example.com/v?id=1 "),

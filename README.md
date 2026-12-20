@@ -1,7 +1,9 @@
 # SoundTub
 
 Add-on acessível para baixar áudio MP3 e vídeo MP4 pelo NVDA. O atalho inicial é
-`NVDA+Alt+Y`, e pode ser alterado em **Configurações do NVDA > SoundTub**.
+`NVDA+Alt+Y`. Na janela principal, o botão **Configurações...** abre as
+preferências do próprio SoundTub; não é necessário usar as configurações gerais
+do NVDA.
 
 Na janela, uma única lista reúne formato e qualidade: MP3 em 128, 192, 256
 ou 320 kbps, ou MP4 com resolução máxima de 360p, 480p, 720p ou 1080p.
@@ -19,12 +21,20 @@ som `jogada_certa`, sem anunciar “Preparando download” nem “Analisando o
 endereço”. Ao concluir com sucesso, ele anuncia o resultado e toca
 `zona_cruzamento`.
 
-## Atalho personalizado
+## Configurações, atalho e idioma
 
-Abra as configurações do NVDA, entre na categoria **SoundTub** e informe o
-atalho no formato `NVDA+Alt+S`, usando `+` entre os modificadores e a tecla.
-Também é possível deixar o atalho padrão e alterá-lo depois pelo diálogo
-**Gestos de entrada** do NVDA. A alteração é aplicada imediatamente.
+Na janela principal, pressione Tab até **Configurações...**. A janela própria do
+SoundTub permite exibir e alterar o atalho, restaurar `NVDA+Alt+Y` e escolher
+Português (Brasil), English ou Español. A captura do atalho pode ser cancelada
+com Escape e combinações já associadas a outro comando são recusadas quando o
+NVDA consegue identificá-las.
+
+As alterações são salvas de forma persistente, mas só entram em vigor depois de
+reiniciar o NVDA. Ao salvar uma mudança, escolha entre reiniciar agora ou
+**Não, vou reiniciar depois manualmente**. Enquanto a reinicialização for
+adiada, o idioma e o atalho antigos continuam ativos, mesmo que a janela do
+SoundTub seja fechada e reaberta. Cancelar a edição descarta as mudanças não
+salvas; salvar sem alterações não solicita reinicialização.
 
 Para baixar uma playlist, marque a opção correspondente e cole um endereço do
 YouTube que contenha `list=`, como `youtube.com/playlist?list=...`. Endereços de
@@ -48,7 +58,9 @@ novamente, inclusive após fechar o NVDA ou reiniciar o computador. O funcioname
 
 - `gui.py`: janela wxPython, feedback acessível e coordenação da thread.
 - `downloader.py`: processo isolado, progresso, cancelamento e tradução de erros.
-- `config.py`: persistência da pasta, do formato e do atalho personalizado.
+- `config.py`: persistência da pasta, do formato, do atalho e do idioma.
+- `settings.py`: configurações acessíveis dentro do SoundTub e diálogo de reinício.
+- `i18n.py`: catálogo isolado de traduções em pt_BR, en e es, carregado na inicialização.
 - `utils.py`: validação de URL, caminhos e mensagens amigáveis.
 - `dependencies/win64`: ferramentas internas; nada é instalado no Windows do usuário.
 

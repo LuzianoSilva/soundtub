@@ -8,6 +8,8 @@ import globalVars
 
 from . import config as soundtub_config
 from .downloader import AUDIO_QUALITIES, VIDEO_QUALITIES, DownloadWorker
+from .i18n import tr as _
+from .settings import SoundTubSettingsDialog
 from .utils import ensure_destination, is_youtube_playlist_url, validate_url
 
 log = logging.getLogger("nvda.soundtub")
@@ -77,6 +79,9 @@ class SoundTubDialog(wx.Dialog):
         self.cancel.Disable()
         self.cancel.Bind(wx.EVT_BUTTON, self._cancelDownload)
         buttons.AddButton(self.cancel)
+        self.settings_button = wx.Button(panel, label=_("&Configurações..."))
+        self.settings_button.Bind(wx.EVT_BUTTON, self._openSettings)
+        buttons.AddButton(self.settings_button)
         close = wx.Button(panel, wx.ID_CLOSE, label=_("&Fechar"))
         close.Bind(wx.EVT_BUTTON, lambda event: self.Close())
         buttons.AddButton(close)
@@ -87,6 +92,14 @@ class SoundTubDialog(wx.Dialog):
         outer = wx.BoxSizer(wx.VERTICAL)
         outer.Add(panel, 1, wx.EXPAND)
         self.SetSizer(outer)
+
+    def _openSettings(self, event):
+        dialog = SoundTubSettingsDialog(self)
+        try:
+            dialog.ShowModal()
+        finally:
+            dialog.Destroy()
+        self.settings_button.SetFocus()
 
     def _chooseFolder(self, event):
         with wx.DirDialog(self, _("Escolha a pasta de destino"), defaultPath=self.folder.Value) as dialog:
@@ -194,6 +207,7 @@ class SoundTubDialog(wx.Dialog):
         self.url.Enable(not active)
         self.format.Enable(not active)
         self.playlist.Enable(not active)
+        self.settings_button.Enable(not active)
 
     def _showError(self, message):
         self.status.Label = message

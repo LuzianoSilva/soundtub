@@ -2,6 +2,8 @@ import re
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
+from .i18n import tr as _
+
 _PROGRESS_RE = re.compile(r"ST_PROGRESS:\s*([0-9]+(?:[.,][0-9]+)?)%")
 _PLAYLIST_ITEM_RE = re.compile(r"ST_ITEM:\s*(\d+):(?:(\d+)|NA)")
 _PLAYLIST_DONE_RE = re.compile(r"ST_DONE:\s*(\d+):(?:(\d+)|NA)")

@@ -13,6 +13,7 @@ from .utils import (
     parse_progress,
     youtube_playlist_id,
 )
+from .i18n import tr as _
 
 log = logging.getLogger("nvda.soundtub")
 
