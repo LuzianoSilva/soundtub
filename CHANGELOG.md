@@ -1,5 +1,14 @@
 # Histórico de mudanças
 
+## 4.3.1
+
+- Corrige a retomada de playlists para só reutilizar o histórico quando a pasta
+  real da playlist ainda existir.
+- Substitui o aviso de autorização anônima por mensagens de início e pela
+  contagem regressiva “O download começará em 3, 2, 1...”.
+- Permite fechar o SoundTub normalmente depois que o usuário cancela um
+  download em andamento.
+
 ## 4.3.0
 
 - Adiciona o botão **Configurações...** à janela principal do SoundTub, sem criar

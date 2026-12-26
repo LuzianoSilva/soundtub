@@ -22,6 +22,8 @@ class SoundTubDialog(wx.Dialog):
         super().__init__(parent, title=_("SoundTub"), style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self._on_closed = on_closed
         self._worker = None
+        self._cancel_requested = False
+        self._closing = False
         self._announced = set()
         self._start_sound_played = False
         self._buildUi()
@@ -124,6 +126,7 @@ class SoundTubDialog(wx.Dialog):
             self._showError(_("Selecione o formato e a qualidade que deseja baixar."))
             self.format.SetFocus()
             return
+        destination_was_present = Path(self.folder.Value).expanduser().is_dir()
         try:
             destination = ensure_destination(self.folder.Value)
         except ValueError as error:
@@ -134,6 +137,8 @@ class SoundTubDialog(wx.Dialog):
         state_dir = Path(globalVars.appArgs.configPath) / "soundtub" / "playlistState"
         self._announced.clear()
         self._start_sound_played = False
+        self._cancel_requested = False
+        self._closing = False
         self.progress.Value = 0
         self._setDownloading(True)
         self._worker = DownloadWorker(
@@ -144,14 +149,17 @@ class SoundTubDialog(wx.Dialog):
             lambda index, total: wx.CallAfter(self._onPlaylistItem, index, total),
             quality=quality,
             state_dir=state_dir,
+            resume_allowed=destination_was_present,
         )
         self._worker.start()
 
     def _onStatus(self, message):
+        if self._closing:
+            return
         self.status.Label = message
         ui.message(message)
         starts_download = message in (
-            _("Iniciando download."),
+            _("O download iniciará em instantes..."),
             _("Retomando playlist. Os itens já concluídos serão ignorados."),
         )
         if starts_download and not self._start_sound_played:
@@ -165,6 +173,8 @@ class SoundTubDialog(wx.Dialog):
             log.exception("Não foi possível reproduzir o som %s", file_name)
 
     def _onPlaylistItem(self, index, total):
+        if self._closing:
+            return
         self._announced.clear()
         self.progress.Value = 0
         if total:
@@ -176,6 +186,8 @@ class SoundTubDialog(wx.Dialog):
         self._onStatus(message)
 
     def _onProgress(self, value):
+        if self._closing:
+            return
         self.progress.Value = value
         self.status.Label = _("Download: %d por cento.") % value
         for threshold in self.ANNOUNCE_AT:
@@ -185,6 +197,9 @@ class SoundTubDialog(wx.Dialog):
 
     def _onDone(self, success, message):
         self._worker = None
+        if self._closing:
+            return
+        self._cancel_requested = False
         self._setDownloading(False)
         self.status.Label = message
         ui.message(message)
@@ -197,6 +212,7 @@ class SoundTubDialog(wx.Dialog):
 
     def _cancelDownload(self, event):
         if self._worker:
+            self._cancel_requested = True
             self.status.Label = _("Cancelando download…")
             ui.message(_("Cancelando download."))
             self._worker.cancel()
@@ -216,18 +232,22 @@ class SoundTubDialog(wx.Dialog):
 
     def _onClose(self, event):
         if self._worker:
-            answer = wx.MessageBox(
-                _("Há um download em andamento. Deseja cancelá-lo e fechar?"),
-                _("SoundTub"), wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, self,
-            )
-            if answer != wx.YES:
-                event.Veto()
-                return
+            if not self._cancel_requested:
+                answer = wx.MessageBox(
+                    _("Há um download em andamento. Deseja cancelá-lo e fechar?"),
+                    _("SoundTub"), wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, self,
+                )
+                if answer != wx.YES:
+                    event.Veto()
+                    return
+                self._cancel_requested = True
             self._worker.cancel()
+        self._closing = True
         self.Destroy()
         self._on_closed()
 
     def closeForNvdaExit(self):
+        self._closing = True
         if self._worker:
             self._worker.cancel()
         self.Destroy()

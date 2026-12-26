@@ -7,6 +7,7 @@ from .i18n import tr as _
 _PROGRESS_RE = re.compile(r"ST_PROGRESS:\s*([0-9]+(?:[.,][0-9]+)?)%")
 _PLAYLIST_ITEM_RE = re.compile(r"ST_ITEM:\s*(\d+):(?:(\d+)|NA)")
 _PLAYLIST_DONE_RE = re.compile(r"ST_DONE:\s*(\d+):(?:(\d+)|NA)")
+_PLAYLIST_DONE_PATH_RE = re.compile(r"ST_DONE:\s*(\d+):(?:(\d+)|NA):(.+)$")
 
 
 def validate_url(value):
@@ -71,6 +72,15 @@ def parse_playlist_done(line):
     index = int(match.group(1))
     total = int(match.group(2)) if match.group(2) else None
     return index, total
+
+
+def parse_playlist_done_path(line):
+    match = _PLAYLIST_DONE_PATH_RE.search(line)
+    if not match:
+        return None
+    index = int(match.group(1))
+    total = int(match.group(2)) if match.group(2) else None
+    return index, total, match.group(3).strip()
 
 
 def has_permanent_content_error(output):

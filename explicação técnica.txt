@@ -1,12 +1,24 @@
 EXPLICAÇÃO TÉCNICA
 
-Eu desenvolvi o SoundTub como um complemento para o leitor de telas NVDA. Meu objetivo foi criar uma ferramenta simples e acessível que permita baixar músicas em MP3 e vídeos em MP4 diretamente pelo NVDA, sem exigir que o usuário instale Python, yt-dlp, FFmpeg ou qualquer outro programa separadamente.
+Eu desenvolvi o SoundTub 4.3.1 como um complemento para o leitor de telas
+NVDA. Meu objetivo foi criar uma ferramenta simples e acessível que permita
+baixar músicas em MP3 e vídeos em MP4 diretamente pelo NVDA, sem exigir que o
+usuário instale Python, yt-dlp, FFmpeg ou qualquer outro programa separadamente.
+
+O complemento é autocontido. As ferramentas executáveis, bibliotecas, plugins,
+avisos de licença, hashes SHA-256 e fontes correspondentes ficam dentro do
+próprio pacote .nvda-addon.
 
 LINGUAGEM E TECNOLOGIAS UTILIZADAS
 
-Eu usei Python para desenvolver a lógica principal do complemento. O NVDA já possui um interpretador Python interno, portanto o código do SoundTub é executado dentro da própria arquitetura de complementos do leitor de telas.
+Eu usei Python para desenvolver a lógica principal do complemento. O NVDA já
+possui um interpretador Python interno, portanto o código do SoundTub é
+executado dentro da própria arquitetura de complementos do leitor de telas.
 
-Para criar a janela do programa, eu usei wxPython, que é a biblioteca gráfica adotada pelo próprio NVDA. Dessa forma, pude utilizar controles nativos e acessíveis, como caixas de edição, listas de seleção, botões, textos de estado e barra de progresso.
+Para criar a janela do programa, eu usei wxPython, que é a biblioteca gráfica
+adotada pelo próprio NVDA. Dessa forma, pude utilizar controles nativos e
+acessíveis, como caixas de edição, listas de seleção, caixas de marcação,
+botões, textos de estado, barra de progresso e diálogos de confirmação.
 
 Também usei componentes da API do NVDA, entre eles:
 
@@ -14,121 +26,287 @@ Também usei componentes da API do NVDA, entre eles:
 - scriptHandler, para criar o comando de teclado NVDA+Alt+Y;
 - ui.message, para anunciar mensagens pelo leitor de telas;
 - addonHandler, para inicializar o sistema de tradução;
-- config, para salvar a última pasta escolhida pelo usuário;
-- gui.mainFrame, para abrir e fechar corretamente a janela dentro do NVDA.
+- config, para salvar a pasta, o atalho e o idioma escolhidos pelo usuário;
+- gui.mainFrame, para abrir e fechar corretamente a janela dentro do NVDA;
+- globalVars, para localizar a pasta de configuração do NVDA;
+- nvwave, para reproduzir os sons de início e conclusão.
+
+ATALHO, IDIOMA E CONFIGURAÇÕES
+
+O atalho padrão para abrir o SoundTub é NVDA+Alt+Y. Eu mantive esse atalho como
+configuração inicial, mas também criei uma janela própria de configurações que
+permite exibir o atalho atual, alterá-lo ou restaurá-lo.
+
+Para facilitar a captura com o leitor de telas, o novo atalho pode ser digitado
+em um campo de texto no formato NVDA+Alt+T. O usuário confirma com Enter ou
+pressiona Escape para cancelar. O SoundTub também faz uma verificação de melhor
+esforço para evitar combinações que já estejam associadas a outro comando do
+NVDA ou de um complemento.
+
+Na mesma janela, o usuário pode escolher Português (Brasil), English ou Español.
+As traduções da interface, das mensagens faladas e dos erros são centralizadas
+no módulo i18n.py.
+
+As alterações de idioma e atalho são salvas de forma persistente, mas só entram
+em vigor depois que o NVDA for reiniciado. Depois de salvar, o SoundTub oferece
+a opção de reiniciar imediatamente ou de adiar a reinicialização para depois.
+Enquanto o reinício não acontece, o idioma e o atalho antigos continuam ativos.
+
+Eu usei o sistema de configuração do NVDA para guardar a pasta de destino, o
+formato padrão, o atalho e o idioma. Quando nenhuma pasta foi definida, o
+SoundTub tenta usar a pasta Downloads do Windows. Se ela não existir, ele usa a
+pasta pessoal do usuário.
 
 ORGANIZAÇÃO DO PROJETO
 
-Eu organizei o código em vários módulos para não concentrar todo o desenvolvimento em um único arquivo.
+Eu organizei o código em vários módulos para não concentrar todo o
+desenvolvimento em um único arquivo.
 
-O arquivo __init__.py registra o plugin global e o atalho NVDA+Alt+T.
+O arquivo __init__.py registra o plugin global, inicializa as configurações e
+aplica o atalho configurado.
 
-O arquivo gui.py contém a janela acessível do SoundTub e seus controles.
+O arquivo gui.py contém a janela acessível do SoundTub, a seleção de formato e
+qualidade, o controle da playlist, a escolha da pasta, a barra de progresso e o
+gerenciamento dos botões.
 
-O arquivo downloader.py controla o download, a conversão, o progresso e o cancelamento.
+O arquivo settings.py contém a janela própria de configurações do SoundTub,
+incluindo a alteração do atalho, a escolha do idioma e a confirmação de
+reinicialização do NVDA.
 
-O arquivo config.py cuida das configurações persistentes, como a pasta de destino.
+O arquivo downloader.py controla o download, a conversão, as tentativas de
+acesso, o progresso, as playlists, o cancelamento e a conclusão.
 
-O arquivo utils.py contém validação de URL, interpretação do progresso e tradução de erros técnicos para mensagens mais compreensíveis.
+O arquivo config.py cuida das configurações persistentes, como a pasta de
+destino, o formato, o atalho e o idioma.
 
-A pasta dependencies contém todas as ferramentas internas necessárias para o funcionamento do complemento.
+O arquivo i18n.py contém o catálogo de traduções em português, inglês e
+espanhol.
+
+O arquivo utils.py contém a validação de URL, a identificação de playlists, a
+interpretação do progresso e a tradução de erros técnicos para mensagens mais
+compreensíveis.
+
+A pasta sounds contém os arquivos WAV usados nos avisos sonoros, e a pasta
+dependencies contém todas as ferramentas internas necessárias para o
+funcionamento do complemento.
 
 DOWNLOAD DE ÁUDIO E VÍDEO
 
-Eu usei o yt-dlp como mecanismo principal de extração e download. Em vez de exigir uma instalação externa, incluí uma versão executável do yt-dlp dentro do complemento.
+Eu usei o yt-dlp como mecanismo principal de extração e download. Em vez de
+exigir uma instalação externa, incluí uma versão executável do yt-dlp dentro do
+complemento.
 
-Para MP3, configurei o yt-dlp para obter o melhor áudio disponível. Depois, o FFmpeg converte o arquivo para MP3 com qualidade de 192 quilobits por segundo. Sempre que as informações estiverem disponíveis, também são adicionados metadados, como título e artista.
+Na janela principal, eu reuni o formato e a qualidade em uma única lista. O
+usuário pode escolher MP3 em 128, 192, 256 ou 320 kbps, ou MP4 com resolução
+máxima de 360p, 480p, 720p ou 1080p.
 
-Para MP4, configurei a seleção de vídeo e áudio dando preferência a H.264 e AAC, com resolução de até 1080p. Quando vídeo e áudio são fornecidos separadamente, o FFmpeg faz a união em um único arquivo MP4 reproduzível.
+Nenhuma qualidade vem pré-selecionada. O usuário precisa usar as setas e
+escolher uma opção antes de iniciar o download. No caso do MP3, uma taxa maior
+não melhora a qualidade da fonte quando o áudio original já possui qualidade
+inferior.
+
+Para MP3, configurei o yt-dlp para obter o melhor áudio disponível. Depois, o
+FFmpeg extrai e converte o arquivo para MP3 usando a taxa escolhida. Sempre que
+as informações estiverem disponíveis, também são adicionados metadados, como
+título e artista.
+
+Para MP4, configurei a seleção de vídeo e áudio dando preferência a H.264 e AAC,
+respeitando a resolução máxima escolhida. Quando vídeo e áudio são fornecidos
+separadamente, o FFmpeg faz a união em um único arquivo MP4 reproduzível e o
+recodifica para MP4 quando necessário.
+
+Os nomes dos arquivos usam o título fornecido pelo serviço. Eu adaptei os nomes
+para o Windows, limitei o tamanho do título e não acrescentei o identificador
+interno do vídeo ao nome final.
 
 FFMPEG E FFPROBE
 
-Eu incluí FFmpeg e FFprobe dentro do SoundTub. O FFmpeg é usado para converter áudio, mesclar vídeo e áudio e gravar metadados. O FFprobe acompanha a distribuição porque também é usado internamente pelo yt-dlp para examinar os arquivos de mídia.
+Eu incluí FFmpeg e FFprobe dentro do SoundTub. O FFmpeg é usado para converter
+áudio, mesclar vídeo e áudio e gravar metadados. O FFprobe acompanha a
+distribuição porque também é usado internamente pelo yt-dlp para examinar os
+arquivos de mídia.
 
-Para reduzir o tamanho final do complemento, usei uma compilação compartilhada do FFmpeg. Assim, FFmpeg e FFprobe utilizam as mesmas DLLs, em vez de cada executável carregar uma cópia completa das bibliotecas.
+Para reduzir o tamanho final do complemento, usei uma compilação compartilhada
+do FFmpeg. Assim, FFmpeg e FFprobe utilizam as mesmas DLLs, em vez de cada
+executável carregar uma cópia completa das bibliotecas.
 
 SUPORTE AO JAVASCRIPT
 
-O YouTube utiliza desafios em JavaScript durante a extração dos vídeos. Para resolvê-los, incluí o QuickJS-NG, que é um runtime JavaScript pequeno e suportado pelo yt-dlp.
+O YouTube utiliza desafios em JavaScript durante a extração dos vídeos. Para
+resolvê-los, incluí o QuickJS-NG, que é um runtime JavaScript pequeno e
+compatível com o yt-dlp.
 
-Inicialmente eu havia utilizado o Deno, mas ele ocupava muito espaço. A troca para QuickJS-NG permitiu reduzir significativamente o tamanho do complemento sem remover as funções de download.
+Inicialmente eu havia utilizado o Deno, mas ele ocupava muito espaço. A troca
+para o QuickJS-NG permitiu reduzir significativamente o tamanho do complemento
+sem remover as funções de download.
 
 PO TOKEN E ACESSO ANÔNIMO
 
-O YouTube passou a exigir uma verificação chamada Proof of Origin Token, ou PO Token, para vários formatos de mídia. Sem esse token, o servidor pode responder com o erro HTTP 403 ou pedir autenticação.
+O YouTube passou a exigir uma verificação chamada Proof of Origin Token, ou PO
+Token, para vários formatos de mídia. Sem esse token, o servidor pode responder
+com o erro HTTP 403 ou pedir autenticação.
 
-Para manter o SoundTub simples e não depender de cookies, contas ou navegadores, eu integrei o bgutil-ytdlp-pot-provider-rs. Esse componente foi desenvolvido em Rust e gera localmente o PO Token solicitado pelo YouTube.
+Para manter o SoundTub simples e não depender de cookies, contas ou navegadores,
+eu integrei o bgutil-ytdlp-pot-provider-rs. Esse componente foi desenvolvido em
+Rust e gera localmente o PO Token solicitado pelo YouTube.
 
-O provedor é carregado pelo sistema de plugins do yt-dlp. Quando necessário, ele executa o desafio de verificação, gera o token e o entrega ao yt-dlp. Todo esse processo ocorre automaticamente, sem que o usuário precise fazer login ou configurar qualquer ferramenta.
+O provedor é carregado pelo sistema de plugins do yt-dlp. Quando necessário, o
+executável bgutil-pot gera o token e o entrega ao yt-dlp por meio do cliente
+mweb. Todo esse processo ocorre automaticamente, sem que o usuário precise
+fazer login ou configurar qualquer ferramenta.
 
-Quando o cliente mweb é utilizado, eu mantenho a extração vinculada somente a ele. Isso garante que o formato de mídia selecionado utilize o mesmo PO Token que foi gerado para esse cliente, evitando erros 403 causados pela mistura de formatos diferentes.
+O SoundTub realiza duas tentativas anônimas. Primeiro, ele usa os clientes
+visionos e web_embedded, que conseguem baixar muitos vídeos sem autenticação e
+sem PO Token. Se essa tentativa falhar, ele tenta o cliente mweb com o provedor
+local de PO Token.
 
-Para melhorar a compatibilidade, eu implementei duas tentativas anônimas internas. Primeiro o SoundTub usa o cliente web_embedded, que consegue baixar muitos vídeos sem autenticação e sem PO Token. Se o proprietário não permitir reprodução incorporada ou se esse cliente falhar, o complemento tenta automaticamente o cliente mweb com o provedor local de PO Token.
+Quando o cliente mweb é utilizado, eu mantenho a extração vinculada somente a
+ele. Isso garante que o formato de mídia selecionado utilize o mesmo PO Token
+que foi gerado para esse cliente, evitando erros 403 causados pela mistura de
+formatos diferentes.
+
+PLAYLISTS E RETOMADA
+
+Eu também implementei o download de playlists. Para evitar confusão com links
+de canais, o modo de playlist aceita somente endereços do YouTube que contenham
+o parâmetro list=. Um endereço como youtube.com/@nome não é considerado uma
+playlist.
+
+Cada playlist é salva em uma pasta com o título da playlist. Os arquivos
+recebem um número de ordem e o título do item. O yt-dlp mantém um histórico dos
+itens concluídos, e o SoundTub registra quando existe uma playlist ativa.
+
+O estado é identificado pelo ID da playlist, pelo formato, pela qualidade e
+pela pasta de destino. Dessa forma, uma playlist baixada com outra qualidade ou
+em outra pasta não mistura os históricos.
+
+Se uma playlist for interrompida, o usuário pode executar novamente o mesmo
+endereço, formato, qualidade e pasta de destino. O SoundTub continuará os
+arquivos parciais e ignorará os itens já concluídos. Se a primeira tentativa
+terminar parcialmente, ele tenta novamente somente os itens ausentes.
+
+Itens privados, removidos ou indisponíveis não impedem que os demais itens sejam
+preservados. O NVDA anuncia quando uma playlist está sendo retomada e informa o
+item atual. Quando todos os itens terminam com sucesso, os arquivos temporários
+de estado são removidos. Em caso de conclusão parcial, os arquivos concluídos
+não são repetidos e o usuário recebe a quantidade de itens baixados.
 
 PROCESSAMENTO EM SEGUNDO PLANO
 
-Eu fiz o download em uma thread separada para que a interface do NVDA nunca fique bloqueada durante o download ou a conversão.
+Eu fiz o download em uma thread separada para que a interface do NVDA nunca
+fique bloqueada durante o download, a conversão ou a mesclagem dos arquivos.
 
-O yt-dlp é iniciado por subprocesso com uma lista segura de argumentos. Eu não usei shell=True e não construí comandos de shell a partir da URL informada pelo usuário.
+O yt-dlp é iniciado por subprocesso com uma lista segura de argumentos. Eu não
+uso shell=True e não construo comandos de shell a partir da URL informada pelo
+usuário.
 
-A URL é validada antes do início do download. Somente endereços HTTP e HTTPS são aceitos. URLs que contenham usuário e senha incorporados também são rejeitadas.
+A URL é validada antes do início do download. Somente endereços HTTP e HTTPS são
+aceitos. URLs que contenham usuário e senha incorporados também são rejeitadas.
 
-O processo é iniciado sem janela de terminal. Quando o usuário cancela, o SoundTub encerra o yt-dlp e toda a árvore de subprocessos, incluindo eventuais processos do FFmpeg.
+O processo é iniciado sem janela de terminal no Windows. Quando o usuário
+cancela, o SoundTub encerra o yt-dlp e toda a árvore de subprocessos, incluindo
+eventuais processos do FFmpeg. Também é possível cancelar o download ao fechar
+a janela, depois de confirmar a ação.
 
 ACESSIBILIDADE
 
-Eu desenvolvi a interface pensando na navegação completa pelo teclado e no uso com leitor de telas.
+Eu desenvolvi a interface pensando na navegação completa pelo teclado e no uso
+com leitor de telas.
 
 A janela contém:
 
 - uma caixa para a URL;
-- uma lista para escolher MP3 ou MP4;
+- uma lista para escolher MP3 ou MP4 e a qualidade;
+- uma opção para baixar a playlist completa;
 - a pasta de destino atual;
 - um botão para escolher a pasta;
 - um botão para iniciar o download;
 - um botão para cancelar;
+- um botão para abrir as configurações;
 - uma mensagem de estado;
 - uma barra de progresso;
 - um botão para fechar.
 
-O NVDA anuncia o início, os principais pontos do progresso e a conclusão. Para evitar fala excessiva, o SoundTub não anuncia cada alteração percentual. Os anúncios são feitos em 10, 25, 50, 75 e 100 por cento.
+O NVDA anuncia o início, o item atual da playlist, os principais pontos do
+progresso e a conclusão. Para evitar fala excessiva, o SoundTub anuncia o
+progresso em 10, 25, 50, 75 e 100 por cento, sem falar cada alteração
+percentual.
 
-Também transformei erros técnicos em mensagens mais simples em português. Os detalhes completos continuam registrados no log do NVDA para diagnóstico.
+Ao iniciar o download ou retomar uma playlist, o SoundTub reproduz o som
+jogada_certa.wav. Ao concluir com sucesso, reproduz zona_cruzamento.wav e
+anuncia o resultado.
+
+Também transformei erros técnicos em mensagens mais simples em português,
+inglês ou espanhol, conforme o idioma escolhido. Os detalhes completos
+continuam registrados no log do NVDA para diagnóstico.
 
 CONFIGURAÇÕES
 
-Eu usei o sistema de configuração do NVDA para guardar a última pasta escolhida. Assim, a pasta continua selecionada depois que o NVDA é reiniciado.
+Eu usei o sistema de configuração do NVDA para guardar a última pasta escolhida,
+o formato, o atalho e o idioma. A pasta de destino permanece selecionada depois
+que o NVDA é reiniciado.
 
-Quando nenhuma pasta foi definida, o SoundTub tenta usar a pasta Downloads do Windows. A estrutura do módulo de configuração permite adicionar futuramente qualidade de áudio, formato padrão, notificações e atualização das ferramentas internas.
+As configurações de idioma e atalho ficam separadas das configurações que estão
+ativas na sessão atual. Por isso, depois de salvar uma alteração, é necessário
+reiniciar o NVDA para que ela entre em vigor. O SoundTub permite reiniciar agora
+ou escolher a opção de reiniciar manualmente mais tarde.
 
 SEGURANÇA
 
-Eu não executo a URL como parte de um comando de shell. Todos os parâmetros são enviados diretamente ao executável por uma lista de argumentos.
+Eu não executo a URL como parte de um comando de shell. Todos os parâmetros são
+enviados diretamente ao executável por uma lista de argumentos.
 
-As ferramentas internas ficam dentro da pasta do complemento. Nenhum executável é gravado em uma pasta temporária insegura e nenhuma dependência é instalada globalmente no Windows.
+As ferramentas internas ficam dentro da pasta do complemento. Nenhum executável
+é gravado em uma pasta temporária insegura e nenhuma dependência é instalada
+globalmente no Windows.
 
-O SoundTub não lê cookies do navegador, não acessa contas e não armazena credenciais.
+O SoundTub não lê cookies do navegador, não acessa contas e não armazena
+credenciais. A comunicação com os serviços externos ocorre somente quando o
+usuário inicia um download.
 
 LICENÇAS
 
-Eu incluí no projeto os avisos, textos de licença, hashes SHA-256 e códigos-fonte correspondentes exigidos pelas dependências distribuídas.
+Eu incluí no projeto os avisos, textos de licença, hashes SHA-256 e códigos-
+fonte correspondentes exigidos pelas dependências distribuídas.
 
-O yt-dlp possui componentes com diferentes licenças. A compilação do FFmpeg utilizada é distribuída sob a GPL versão 3. O provedor de PO Token também utiliza GPL versão 3. O QuickJS-NG utiliza a licença MIT.
+O yt-dlp possui componentes com diferentes licenças. A compilação do FFmpeg
+utilizada é distribuída sob a GPL versão 3, porque a conversão MP3 requer
+libmp3lame. O provedor de PO Token também utiliza GPL versão 3. O QuickJS-NG
+utiliza a licença MIT.
 
-Os detalhes estão na pasta dependencies, nos arquivos THIRD-PARTY-NOTICES.txt e checksums.sha256 e na subpasta legal.
+Os detalhes estão na pasta dependencies, nos arquivos
+THIRD-PARTY-NOTICES.txt e checksums.sha256, nos textos de licença e na
+subpasta legal.
 
 TESTES E EMPACOTAMENTO
 
-Eu criei testes automatizados para validar URLs, interpretar o progresso, conferir a pasta de destino e transformar erros técnicos em mensagens amigáveis.
+Eu criei testes automatizados para validar URLs, identificar playlists,
+normalizar atalhos, persistir idiomas, interpretar o progresso, conferir a
+pasta de destino, construir os comandos, testar as qualidades disponíveis,
+retomar playlists, transformar erros técnicos em mensagens amigáveis e validar
+os arquivos de som.
 
-Também validei manualmente os fluxos MP3 e MP4. Nos testes, o SoundTub conseguiu gerar o PO Token, baixar áudio, converter para MP3, baixar vídeo e áudio, mesclar em MP4 e adicionar metadados.
+Os testes podem ser executados com:
 
-O arquivo final é criado no formato .nvda-addon. Ele é um pacote ZIP com a estrutura esperada pelo NVDA, caminhos portáveis e sem arquivos temporários ou caches do Python.
+    python -m unittest discover -s tests
+
+Também validei manualmente os fluxos de MP3, MP4, playlists, cancelamento,
+configurações, idiomas e reinicialização do NVDA.
+
+O arquivo final é criado pelo script tools/build_addon.ps1 no formato
+dist/SoundTub-4.3.1.nvda-addon. Ele é um pacote ZIP com a estrutura esperada
+pelo NVDA, caminhos portáveis e sem arquivos temporários ou caches do Python.
+Antes da compilação, o script verifica as dependências obrigatórias e seus
+hashes.
 
 RESULTADO
 
-O resultado do desenvolvimento é um complemento autocontido. O usuário instala somente o arquivo SoundTub.nvda-addon, reinicia o NVDA e abre a interface com NVDA+Alt+Y.
+O resultado do desenvolvimento é um complemento autocontido. O usuário instala
+somente o arquivo SoundTub-4.3.1.nvda-addon, reinicia o NVDA e abre a interface
+com NVDA+Alt+Y, ou com o atalho personalizado depois de reiniciar.
 
-Depois disso, basta colar uma URL, escolher MP3 ou MP4, selecionar a pasta e iniciar o download.
+Depois disso, basta colar uma URL, escolher MP3 ou MP4, selecionar a qualidade,
+marcar a playlist quando necessário, escolher a pasta e iniciar o download.
 
-Os arquivos são salvos utilizando somente o título fornecido pelo serviço e a extensão final, sem acrescentar o identificador interno do vídeo ao nome.
+Os arquivos são salvos utilizando somente o título fornecido pelo serviço e a
+extensão final, sem acrescentar o identificador interno do vídeo ao nome.

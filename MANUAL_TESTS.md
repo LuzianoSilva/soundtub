@@ -1,4 +1,4 @@
-# Roteiro de testes manuais — SoundTub 4.3.0
+# Roteiro de testes manuais — SoundTub 4.3.1
 
 Esses testes precisam ser executados no NVDA pelo responsável pela validação.
 Não foram declarados como concluídos neste ambiente.

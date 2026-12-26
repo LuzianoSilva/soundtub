@@ -196,14 +196,58 @@ class CoreTests(unittest.TestCase):
             )
             self.assertNotEqual(worker._archive_path, other_destination._archive_path)
 
-    def test_interrupted_playlist_is_announced_as_resume(self):
-        events = []
+    def test_playlist_resume_requires_previous_output_folder(self):
         with tempfile.TemporaryDirectory() as folder:
+            destination = Path(folder) / "downloads"
+            destination.mkdir()
             worker = downloader.DownloadWorker(
                 ROOT,
                 "https://www.youtube.com/playlist?list=PL123",
                 "MP3",
+                destination,
+                True,
+                lambda value: None,
+                lambda success, message: None,
+                quality=192,
+                state_dir=folder,
+            )
+            worker.state_dir.mkdir(parents=True, exist_ok=True)
+            worker._active_path.write_text(str(destination / "Playlist"), encoding="utf-8")
+            self.assertFalse(worker._playlist_output_dir().is_dir())
+            worker._clear_playlist_state()
+            self.assertFalse(worker._active_path.exists())
+
+    def test_playlist_state_records_output_folder(self):
+        with tempfile.TemporaryDirectory() as folder:
+            destination = Path(folder) / "downloads"
+            output = destination / "Playlist"
+            output.mkdir(parents=True)
+            worker = downloader.DownloadWorker(
                 ROOT,
+                "https://www.youtube.com/playlist?list=PL123",
+                "MP3",
+                destination,
+                True,
+                lambda value: None,
+                lambda success, message: None,
+                quality=192,
+                state_dir=folder,
+            )
+            worker.state_dir.mkdir(parents=True, exist_ok=True)
+            worker._active_path.write_text(str(output), encoding="utf-8")
+            self.assertEqual(worker._playlist_output_dir(), output)
+
+    def test_interrupted_playlist_is_announced_as_resume(self):
+        events = []
+        with tempfile.TemporaryDirectory() as folder:
+            destination = Path(folder) / "downloads"
+            output = destination / "Playlist"
+            output.mkdir(parents=True)
+            worker = downloader.DownloadWorker(
+                ROOT,
+                "https://www.youtube.com/playlist?list=PL123",
+                "MP3",
+                destination,
                 True,
                 lambda value: None,
                 lambda success, message: events.append(("done", success)),
@@ -212,13 +256,13 @@ class CoreTests(unittest.TestCase):
                 state_dir=folder,
             )
             worker.state_dir.mkdir(parents=True, exist_ok=True)
-            worker._active_path.touch()
+            worker._active_path.write_text(str(output), encoding="utf-8")
             process = mock.Mock()
             process.stdout = ["ST_ITEM:1:1", "ST_DONE:1:1"]
             process.wait.return_value = 0
             with mock.patch.object(Path, "is_file", return_value=True), mock.patch.object(
                 downloader.subprocess, "Popen", return_value=process,
-            ):
+            ), mock.patch.object(worker._cancelled, "wait", return_value=False):
                 worker._run()
             self.assertFalse(worker._active_path.exists())
         self.assertEqual(
@@ -260,11 +304,14 @@ class CoreTests(unittest.TestCase):
         process.wait.return_value = 0
         with mock.patch.object(Path, "is_file", return_value=True), mock.patch.object(
             downloader.subprocess, "Popen", return_value=process,
-        ):
+        ), mock.patch.object(worker._cancelled, "wait", return_value=False):
             worker._run()
-        self.assertEqual(events[0], ("status", "Iniciando download."))
+        self.assertEqual(events[0], ("status", "O download iniciará em instantes..."))
         self.assertEqual([event for event in events if event[0] == "status"],
-                         [("status", "Iniciando download.")])
+                         [
+                             ("status", "O download iniciará em instantes..."),
+                             ("status", "O download começará em 3, 2, 1..."),
+                         ])
         self.assertEqual(events[-1], ("done", True))
 
     def test_rejects_unsupported_quality(self):
@@ -296,6 +343,12 @@ class CoreTests(unittest.TestCase):
         self.assertIn("recusou", utils.friendly_error("HTTP Error 403: Forbidden"))
         self.assertIn("verificação anônima", utils.friendly_error("PO Token failed"))
         self.assertIn("acesso anônimo", utils.friendly_error("Sign in to confirm you're not a bot"))
+
+    def test_playlist_done_path(self):
+        self.assertEqual(
+            utils.parse_playlist_done_path("ST_DONE:3:12:C:\\Downloads\\Playlist\\003 - item.mp3"),
+            (3, 12, "C:\\Downloads\\Playlist\\003 - item.mp3"),
+        )
 
 
 if __name__ == "__main__":
